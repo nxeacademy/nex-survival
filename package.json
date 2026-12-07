@@ -1,0 +1,47 @@
+{
+  "author": "nxeacademy",
+  "build": {
+    "appId": "com.nxeacademy.nexsurvival",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "index.html",
+      "css/**/*",
+      "js/**/*",
+      "package.json",
+      "assets/**/*"
+    ],
+    "nsis": {
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "oneClick": false
+    },
+    "portable": {
+      "artifactName": "NexSurvival-Portable.exe"
+    },
+    "productName": "Nex Survival",
+    "win": {
+      "target": [
+        "portable",
+        "nsis"
+      ]
+    }
+  },
+  "description": "3D low-poly survival game for PC \u2014 gather by day, survive zombies by night. Babylon.js + Electron.",
+  "devDependencies": {
+    "electron": "^31.3.0",
+    "electron-builder": "^24.13.3"
+  },
+  "license": "MIT",
+  "main": "main.js",
+  "name": "nex-survival",
+  "scripts": {
+    "decode-assets": "node scripts/decode-assets.js",
+    "dist": "node scripts/decode-assets.js && electron-builder --win portable nsis",
+    "pack": "electron-builder --dir",
+    "start": "electron ."
+  },
+  "version": "1.0.0"
+}
