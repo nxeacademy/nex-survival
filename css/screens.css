@@ -1,0 +1,13 @@
+/* Individual screens: loading, settings forms, inventory panel, game over. */
+/* Loading screen: full-screen menu artwork under a dark gradient so the
+   logo, bar and tips stay readable (asset: assets/menu-background.webp). */
+#loadingScreen{background:linear-gradient(180deg, rgba(5,12,8,.52), rgba(5,12,8,.82)), url('../assets/menu-background.webp') center/cover no-repeat;z-index:30}
+.loadBarWrap{width:min(480px,80vw);height:20px;border-radius:11px;border:2px solid var(--panelBorder);background:rgba(0,0,0,.5);overflow:hidden}
+#loadBar{height:100%;width:0%;border-radius:9px;background:linear-gradient(90deg,var(--amber),var(--amber2));transition:width .3s}
+#loadPct{font-weight:800;font-size:18px;color:var(--amber2)}
+#loadTip{font-size:15px;opacity:.85;font-style:italic;max-width:520px}
+.panelBox label{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:16px;min-width:380px}
+.panelBox select{font-size:16px;padding:5px 10px;border-radius:8px;background:#1d3a26;color:var(--paper);border:1px solid var(--panelBorder)}
+.panelBox input[type=range]{width:200px;accent-color:var(--amber)}
+.overTitle{font-size:50px;color:#ffb3ad;text-shadow:0 4px 18px rgba(0,0,0,.7)}
+#scoreDetails,#invDetails{font-size:17px;line-height:1.7}
