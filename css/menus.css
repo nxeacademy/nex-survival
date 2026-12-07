@@ -1,0 +1,35 @@
+/* Menu screens: shared screen shell, logo lockup, buttons and panels.
+   Used by the main menu and as the base treatment for every other screen. */
+.screen{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:18px;text-align:center;padding:24px;opacity:1;transition:opacity .45s ease;
+  background:radial-gradient(ellipse at 50% 35%, rgba(28,58,36,.55), rgba(5,12,8,.88));}
+.screen.fading{opacity:0;pointer-events:none}
+/* Main menu: full-screen menu artwork under a dark gradient so the
+   NEX SURVIVAL logo and buttons stay readable (assets/menu-background.webp).
+   In-game screens keep the plain gradient over the live 3D scene. */
+#startMenu{background:linear-gradient(180deg, rgba(5,12,8,.45), rgba(5,12,8,.8)), url('../assets/menu-background.webp') center/cover no-repeat}
+.menu h2{font-size:36px;letter-spacing:.5px;color:var(--paper);text-shadow:0 3px 12px rgba(0,0,0,.6)}
+.tagline{font-size:19px;opacity:.92;font-style:italic}
+.logoBlock{display:flex;flex-direction:column;align-items:center;gap:8px}
+.logoBadge{font-size:44px;background:linear-gradient(180deg,#3d7a49,#234d2e);border:3px solid var(--amber);
+  border-radius:50%;width:92px;height:92px;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 10px 26px rgba(0,0,0,.5), inset 0 2px 6px rgba(255,255,255,.25)}
+.logoText{font-family:var(--font-display);font-weight:900;font-size:58px;line-height:.98;letter-spacing:3px;
+  color:var(--paper);text-shadow:0 4px 0 #234d2e,0 8px 22px rgba(0,0,0,.65)}
+.logoText span{background:linear-gradient(180deg,var(--amber2),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:none;filter:drop-shadow(0 3px 0 rgba(90,50,10,.55))}
+.bigBtn{font-size:22px;font-weight:800;letter-spacing:.4px;padding:14px 48px;border:2px solid #ffe1ae;border-radius:14px;cursor:pointer;
+  background:linear-gradient(180deg,#7cc47f,#3d7a49);color:#fff;box-shadow:0 8px 20px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.4);transition:transform .12s, filter .12s}
+.bigBtn:hover{filter:brightness(1.13);transform:translateY(-1px)}
+.ghostBtn{font-size:16px;padding:10px 28px;border-radius:11px;border:1.5px solid var(--panelBorder);
+  background:rgba(255,255,255,.08);color:var(--paper);cursor:pointer}
+.ghostBtn:hover{background:rgba(255,255,255,.16)}
+.menuRow{display:flex;gap:12px}
+.menuRow button{font-size:17px;font-weight:600;padding:11px 26px;border-radius:11px;border:1.5px solid var(--panelBorder);
+  background:var(--panel);color:var(--paper);cursor:pointer}
+.menuRow button:hover{background:rgba(46,93,58,.8)}
+.panelBox{background:var(--panel);border:1.5px solid var(--panelBorder);border-radius:16px;padding:20px 26px;
+  display:flex;flex-direction:column;gap:13px;box-shadow:0 12px 30px rgba(0,0,0,.45);backdrop-filter:blur(3px);max-width:640px}
+.panelBox.left{text-align:left;line-height:1.55;font-size:16px}
+.bestLine{font-size:17px;line-height:1.7}
+.dim{opacity:.75;font-size:14px}
