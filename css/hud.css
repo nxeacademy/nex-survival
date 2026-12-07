@@ -1,0 +1,42 @@
+/* In-game HUD: day/time block, stat bars, crosshair, hints, objective, toast. */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:5}
+.hudPanel{background:var(--panel);border:1.5px solid var(--panelBorder);border-radius:14px;
+  padding:10px 14px;box-shadow:0 6px 18px rgba(0,0,0,.35);backdrop-filter:blur(2px)}
+#topLeft{position:absolute;top:14px;left:16px}
+#dayLabel{font-size:25px;font-weight:900;letter-spacing:.6px;color:var(--amber2);text-shadow:0 2px 6px rgba(0,0,0,.6)}
+#timeLabel{font-size:15px;opacity:.95;margin-top:1px}
+#bestLabel{font-size:12px;opacity:.7;margin-top:2px}
+#crosshair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:22px;font-weight:300;
+  color:rgba(255,255,255,.9);text-shadow:0 0 5px #000}
+#interactHint{position:absolute;left:50%;top:58%;transform:translateX(-50%);background:var(--panel);
+  border:1.5px solid var(--panelBorder);padding:8px 18px;border-radius:22px;font-size:15px;font-weight:600}
+#objective{position:absolute;left:50%;top:12%;transform:translateX(-50%);background:var(--panel);
+  border:1.5px solid var(--amber);padding:12px 24px;border-radius:14px;font-size:18px;font-weight:700;
+  color:var(--amber2);text-align:center;box-shadow:0 8px 22px rgba(0,0,0,.5);transition:opacity .5s;max-width:80vw}
+#stats{position:absolute;left:16px;bottom:16px;width:238px}
+.barRow{display:flex;align-items:center;gap:8px;margin-top:6px}
+.barRow:first-child{margin-top:0}
+.barIcon{font-size:15px;width:20px;text-align:center}
+.bar{flex:1;height:14px;background:rgba(0,0,0,.6);border:1.5px solid rgba(255,255,255,.45);border-radius:8px;overflow:hidden}
+.fill{height:100%;width:100%;transition:width .12s linear;border-radius:8px}
+.fill.hp{background:linear-gradient(90deg,#c93a34,var(--red))}
+.fill.st{background:linear-gradient(90deg,#d9a92f,var(--gold))}
+.fill.hu{background:linear-gradient(90deg,#d97a26,var(--orange))}
+/* FEATURES PASS: numeric readout per bar + low-stat warning state.
+   The JS eases the displayed width toward the real value; the short
+   CSS transition only irons out the steps between frames. */
+.barVal{width:30px;text-align:right;font-size:13px;font-weight:800;color:#fff;
+  text-shadow:0 1px 3px #000;font-variant-numeric:tabular-nums}
+.barRow.low .bar{animation:lowPulse .8s ease-in-out infinite;border-color:#ff5a4e}
+.barRow.low .barVal{color:#ff7a6e;animation:lowBlink .8s steps(2,start) infinite}
+@keyframes lowPulse{0%,100%{box-shadow:0 0 0 rgba(255,60,40,0)}50%{box-shadow:0 0 12px rgba(255,60,40,.85)}}
+@keyframes lowBlink{50%{opacity:.45}}
+/* Channelled-action progress (planting / drinking), above the stats. */
+#channelWrap{position:absolute;left:50%;top:64%;transform:translateX(-50%);width:260px;
+  background:var(--panel);border:1.5px solid var(--panelBorder);border-radius:12px;
+  padding:8px 12px 10px;text-align:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#channelLabel{font-size:14px;font-weight:700;margin-bottom:6px}
+#channelWrap .bar{height:10px}
+#channelBar{height:100%;width:0%;background:linear-gradient(90deg,#57a047,#8fd06a);border-radius:8px;transition:width .08s linear}
+#toast{position:absolute;left:50%;bottom:118px;transform:translateX(-50%);font-size:17px;font-weight:700;
+  text-shadow:0 2px 8px #000;opacity:0;transition:opacity .3s;color:var(--amber2)}
