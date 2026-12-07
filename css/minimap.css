@@ -1,0 +1,4 @@
+/* Mini-map frame (top-right). The map itself is drawn on the canvas
+   by js/ui/minimap.js using the shared palette. */
+#minimap{position:absolute;top:14px;right:16px;width:150px;height:150px;border-radius:14px;
+  border:2px solid var(--panelBorder);background:rgba(20,40,25,.6);box-shadow:0 6px 18px rgba(0,0,0,.4)}
