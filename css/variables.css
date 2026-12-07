@@ -1,0 +1,11 @@
+/* Nex Survival — design tokens: the single palette + typography source.
+   Palette: deep forest #12291a / moss #2e5d3a, warm amber accent #f2a950,
+   parchment text #f5efdd, danger red #e5534b, stamina gold #f2c14e, hunger orange #ef8f3c.
+   Type: chunky display for the logo, clean UI sans for everything else. */
+:root{
+  --forest:#12291a; --moss:#2e5d3a; --amber:#f2a950; --amber2:#ffcf87;
+  --paper:#f5efdd; --red:#e5534b; --gold:#f2c14e; --orange:#ef8f3c;
+  --panel:rgba(14,28,18,.72); --panelBorder:rgba(242,169,80,.45);
+  --font-ui:'Segoe UI','Trebuchet MS',Arial,sans-serif;
+  --font-display:'Trebuchet MS','Segoe UI',sans-serif;
+}
