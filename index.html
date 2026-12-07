@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nex Survival</title>
+<link rel="stylesheet" href="css/variables.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/menus.css">
+<link rel="stylesheet" href="css/screens.css">
+<link rel="stylesheet" href="css/hud.css">
+<link rel="stylesheet" href="css/inventory.css">
+<link rel="stylesheet" href="css/minimap.css">
+<!-- Babylon.js is vendored locally (js/vendor/) so the game — and the
+     shipped .EXE — never depends on a CDN or an internet connection. -->
+<script src="js/vendor/babylon.js"></script>
+<!-- Loaders build (same Babylon version as the core above) — registers
+     the glTF loader plugin so real .glb character models can load.
+     Also vendored locally; see ASSET_PASS.md. -->
+<script src="js/vendor/babylonjs.loaders.min.js"></script>
+</head>
+<body>
+<canvas id="gameCanvas"></canvas>
+
+<!-- Loading screen -->
+<div id="loadingScreen" class="screen">
+  <div class="logoBlock">
+    <div class="logoBadge">🏕️</div>
+    <h1 class="logoText">NEX<br><span>SURVIVAL</span></h1>
+  </div>
+  <div class="loadBarWrap"><div id="loadBar"></div></div>
+  <div id="loadPct">0%</div>
+  <div id="loadTip">Tip: Zombies are faster and more numerous at night.</div>
+</div>
+
+<!-- HUD -->
+<div id="hud" class="hidden">
+  <div id="topLeft" class="hudPanel">
+    <div id="dayLabel">Day 1</div>
+    <div id="timeLabel">08:00 · Clear</div>
+    <div id="bestLabel"></div>
+  </div>
+  <canvas id="minimap" width="160" height="160"></canvas>
+  <div id="crosshair">+</div>
+  <div id="interactHint" class="hidden"></div>
+  <div id="objective" class="hidden"></div>
+  <div id="stats" class="hudPanel">
+    <div class="barRow" id="rowHp"><span class="barIcon">❤</span><div class="bar"><div id="hpBar" class="fill hp"></div></div><span class="barVal" id="hpVal">100</span></div>
+    <div class="barRow" id="rowSt"><span class="barIcon">⚡</span><div class="bar"><div id="stBar" class="fill st"></div></div><span class="barVal" id="stVal">100</span></div>
+    <div class="barRow" id="rowHu"><span class="barIcon">🍖</span><div class="bar"><div id="huBar" class="fill hu"></div></div><span class="barVal" id="huVal">100</span></div>
+  </div>
+  <div id="channelWrap" class="hidden"><div id="channelLabel"></div><div class="bar"><div id="channelBar"></div></div></div>
+  <div id="inventory">
+    <div class="slot"><div class="slotIcon">🪵</div><div class="slotName">Wood</div><div class="slotCount" id="invWood">0</div></div>
+    <div class="slot"><div class="slotIcon">🪨</div><div class="slotName">Stone</div><div class="slotCount" id="invStone">0</div></div>
+    <div class="slot"><div class="slotIcon">🥩</div><div class="slotName">Food</div><div class="slotCount" id="invFood">0</div></div>
+    <div class="slot"><div class="slotIcon">🫐</div><div class="slotName">Berries</div><div class="slotCount" id="invBerries">0</div></div>
+    <div class="slot clickable" id="slotSword" title="Sword — click or press R to equip / unequip, X to sheathe"><div class="slotIcon">⚔️</div><div class="slotName">Sword</div><div class="slotState" id="invSwordState">Kept</div></div>
+    <div class="slot" title="Saplings — fell trees to gather them, press G to plant"><div class="slotIcon">🌱</div><div class="slotName">Saplings</div><div class="slotCount" id="invSaplings">0</div></div>
+    <div class="slot" title="Trees you have planted by hand"><div class="slotIcon">🌳</div><div class="slotName">Planted</div><div class="slotCount" id="invPlanted">0</div></div>
+  </div>
+  <div id="toast"></div>
+</div>
+
+<!-- Main menu -->
+<div id="startMenu" class="screen menu hidden">
+  <div class="logoBlock">
+    <div class="logoBadge">🏕️</div>
+    <h1 class="logoText">NEX<br><span>SURVIVAL</span></h1>
+  </div>
+  <p class="tagline">Gather by day. Survive the zombies by night.</p>
+  <button id="playBtn" class="bigBtn">▶ &nbsp;Play</button>
+  <div class="menuRow">
+    <button id="howBtn">📖 How to Play</button>
+    <button id="settingsBtn">⚙ Settings</button>
+  </div>
+  <div id="startBest" class="bestLine"></div>
+</div>
+
+<!-- How to play -->
+<div id="howMenu" class="screen menu hidden">
+  <h2>📖 How to Play</h2>
+  <div class="panelBox left">
+    <p><b>Goal:</b> Survive as many days as you can. Each night the zombies grow bolder.</p>
+    <p><b>By day:</b> Chop trees 🪵, mine rocks 🪨, pick berries 🫐 and hunt deer 🥩.</p>
+    <p><b>Cooking:</b> Bring Raw Meat to a campfire and press <b>E</b> — cooked food restores far more.</p>
+    <p><b>By night:</b> Stay near campfire light, keep your axe ready, and watch your hunger.</p>
+    <p><b>Controls (third-person):</b> WASD move · Mouse orbits the camera around your hero · Shift run · Space jump · Left Click attack ·
+       E interact/cook · F eat · I inventory · M mute · Esc pause</p>
+    <p><b>Sword:</b> Press <b>R</b> to equip / unequip your sword (or click its HUD slot), <b>X</b> to sheathe it on your back or draw it again.
+       A drawn sword hits farther and twice as hard as the axe — but the axe still chops wood best.</p>
+    <p><b>Planting:</b> Felling a tree drops a 🌱 sapling. Stand on grass and press <b>G</b> to plant it with your hands —
+       it grows sprout → young tree → full tree you can chop.</p>
+    <p><b>Fieldcraft:</b> Press <b>C</b> at a river or lake edge to drink (restores stamina), and <b>B</b> to build your own
+       campfire for 5 🪵 + 3 🪨 wherever you stand.</p>
+    <p><b>Zombies:</b> Shamblers shamble, Runners sprint, Brutes are huge and knock you back,
+       Raincoats zigzag — and the glowing-eyed Night Stalker only comes out after dark. Watch for it.</p>
+    <p><b>World:</b> Low rocks can be stepped or jumped onto. Walls, trees, fences and crates are solid — for you and for zombies.</p>
+  </div>
+  <button id="howBackBtn" class="bigBtn">← Back</button>
+</div>
+
+<!-- Settings (from main menu) -->
+<div id="settingsMenu" class="screen menu hidden">
+  <h2>⚙ Settings</h2>
+  <div class="panelBox">
+    <label>Graphics quality
+      <select id="gfxSelect2">
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+    </label>
+    <label>Master volume <input type="range" id="volMaster2" min="0" max="100" value="80"></label>
+    <label>Music volume <input type="range" id="volMusic2" min="0" max="100" value="50"></label>
+    <label>Effects volume <input type="range" id="volSfx2" min="0" max="100" value="90"></label>
+  </div>
+  <button id="settingsBackBtn" class="bigBtn">← Back</button>
+</div>
+
+<!-- Pause menu -->
+<div id="pauseMenu" class="screen menu hidden">
+  <h2>⏸ Paused</h2>
+  <div class="panelBox">
+    <label>Graphics quality
+      <select id="gfxSelect">
+        <option value="low">Low</option>
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+      </select>
+    </label>
+    <label>Master volume <input type="range" id="volMaster" min="0" max="100" value="80"></label>
+    <label>Music volume <input type="range" id="volMusic" min="0" max="100" value="50"></label>
+    <label>Effects volume <input type="range" id="volSfx" min="0" max="100" value="90"></label>
+  </div>
+  <button id="resumeBtn" class="bigBtn">▶ Resume</button>
+  <button id="restartBtn" class="ghostBtn">↻ Restart Run</button>
+  <button id="quitBtn" class="ghostBtn">🏠 Main Menu</button>
+</div>
+
+<!-- Inventory info -->
+<div id="invPanel" class="screen menu hidden">
+  <h2>🎒 Inventory</h2>
+  <div class="panelBox"><div id="invDetails"></div>
+  <p class="dim">Press F to eat. Cook Raw Meat at a campfire with E.</p></div>
+  <button id="invCloseBtn" class="bigBtn">Close (I)</button>
+</div>
+
+<!-- Game over -->
+<div id="gameOverMenu" class="screen menu hidden">
+  <h1 class="overTitle">💀 You Didn't Survive</h1>
+  <div class="panelBox"><div id="scoreDetails"></div></div>
+  <button id="againBtn" class="bigBtn">↻ Play Again</button>
+  <button id="overMenuBtn" class="ghostBtn">🏠 Main Menu</button>
+</div>
+
+<!-- Load order matters (shared GAME namespace, no bundler):
+     core → world → entities → systems → ui → main bootstrap. -->
+<script src="js/core/config.js"></script>
+<script src="js/core/utils.js"></script>
+<script src="js/core/state.js"></script>
+<script src="js/core/input.js"></script>
+<script src="js/world/collision.js"></script>
+<script src="js/world/terrain.js"></script>
+<script src="js/world/textures.js"></script>
+<script src="js/world/sky.js"></script>
+<script src="js/world/water.js"></script>
+<script src="js/world/pines.js"></script>
+<script src="js/world/leafy.js"></script>
+<script src="js/world/rocks.js"></script>
+<script src="js/world/scatter.js"></script>
+<script src="js/world/vegetation.js"></script>
+<script src="js/world/houses.js"></script>
+<script src="js/world/structures.js"></script>
+<script src="js/world/campfire.js"></script>
+<script src="js/world/village.js"></script>
+<script src="js/world/roads.js"></script>
+<script src="js/world/river.js"></script>
+<script src="js/world/lake.js"></script>
+<script src="js/world/chunks.js"></script>
+<script src="js/entities/spawner.js"></script>
+<script src="js/entities/model-loader.js"></script>
+<script src="js/entities/zombies/shambler.js"></script>
+<script src="js/entities/zombies/runner.js"></script>
+<script src="js/entities/zombies/brute.js"></script>
+<script src="js/entities/zombies/raincoat.js"></script>
+<script src="js/entities/zombies/stalker.js"></script>
+<script src="js/entities/zombie.js"></script>
+<script src="js/entities/deer.js"></script>
+<script src="js/entities/wolf.js"></script>
+<script src="js/entities/ambient.js"></script>
+<script src="js/entities/player.js"></script>
+<script src="js/systems/audio.js"></script>
+<script src="js/systems/survival.js"></script>
+<script src="js/systems/inventory.js"></script>
+<script src="js/systems/harvesting.js"></script>
+<script src="js/systems/equipment.js"></script>
+<script src="js/systems/planting.js"></script>
+<script src="js/systems/fieldcraft.js"></script>
+<script src="js/ui/hud.js"></script>
+<script src="js/ui/minimap.js"></script>
+<script src="js/ui/menus.js"></script>
+<script src="js/ui/screens.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
